@@ -81,7 +81,12 @@ const stepFromHash = () => Math.max(0, STEPS.findIndex((s) => `#${s.id}` === win
 
 export default function App() {
   const [step, setStep] = useState(stepFromHash)
-  const [data, setData] = useState(() => ({ ...initialData, ...loadFields() }))
+  // /?unit=<id> comes from a unit's "Apply" button on the Available Properties page and picks that unit
+  const [data, setData] = useState(() => {
+    const unitFromLink = new URLSearchParams(window.location.search).get('unit')
+    const saved = { ...initialData, ...loadFields() }
+    return unitFromLink ? { ...saved, property_id: unitFromLink } : saved
+  })
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState(null)
@@ -410,6 +415,7 @@ export default function App() {
               {(units || []).map((u) => <option key={u.id} value={u.id}>{unitLabel(u)}</option>)}
             </Select>
           </Field>
+          <a className="property-pick-link" href="?available" target="_blank" rel="noreferrer">See photos of available units →</a>
         </div>
 
         <div className="step-header">
