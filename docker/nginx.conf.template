@@ -1,0 +1,16 @@
+# ${SITE} is filled in by the nginx image at startup (apply or inspection)
+server {
+    listen 80;
+    root /sites/${SITE};
+
+    # The page itself must never be cached, so a rebuild shows up straight away;
+    # the hashed files under /assets never change, so they can be cached for good
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+}

@@ -1,0 +1,52 @@
+# Runs both sites on your tailnet only, each at its own HTTPS address:
+#   https://wlgre-apply.<your-tailnet>.ts.net        rental application (+ /?settings)
+#   https://wlgre-inspection.<your-tailnet>.ts.net   inspections (+ /?invite)
+# Nothing is reachable from the internet. Setup: copy .env.example to .env, add a Tailscale auth key,
+# then `docker compose up -d --build`. After code changes: `git pull && docker compose up -d --build`.
+
+services:
+  ts-apply:
+    image: tailscale/tailscale:v1.90.6
+    hostname: wlgre-apply
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ts-apply-state:/var/lib/tailscale
+      - ./docker/tailscale-serve.json:/config/serve.json:ro
+    restart: unless-stopped
+
+  apply:
+    build: .
+    environment:
+      SITE: apply
+    network_mode: service:ts-apply  # only reachable through its Tailscale sidecar
+    depends_on: [ts-apply]
+    restart: unless-stopped
+
+  ts-inspection:
+    image: tailscale/tailscale:v1.90.6
+    hostname: wlgre-inspection
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ts-inspection-state:/var/lib/tailscale
+      - ./docker/tailscale-serve.json:/config/serve.json:ro
+    restart: unless-stopped
+
+  inspection:
+    build: .
+    environment:
+      SITE: inspection
+    network_mode: service:ts-inspection
+    depends_on: [ts-inspection]
+    restart: unless-stopped
+
+volumes:
+  ts-apply-state:
+  ts-inspection-state:

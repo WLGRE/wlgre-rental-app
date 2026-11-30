@@ -5,7 +5,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { esc, detailRows, section, layout, sendEmail, ADMIN_EMAIL, ADMIN_SMS } from '../_shared/email.ts'
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!)
-const INSPECTION_URL = 'https://inspection.wlgre.com'
+// Where the move-out link points. Set while the site only runs on the tailnet:
+//   npx supabase secrets set INSPECTION_URL=https://wlgre-inspection.<tailnet>.ts.net
+const INSPECTION_URL = (Deno.env.get('INSPECTION_URL') || 'https://inspection.wlgre.com').replace(/\/+$/, '')
 const PHOTO_LINK_SECONDS = 30 * 24 * 60 * 60
 const DASHBOARD = 'https://supabase.com/dashboard/project/hoouyjfsavketbdeipcb'
 

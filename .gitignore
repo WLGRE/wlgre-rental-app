@@ -5,3 +5,4 @@ dist.zip
 .env
 .env.*
 dist-inspection/
+!.env.example
