@@ -445,3 +445,10 @@ entrypoint = "./functions/send-inspection-email/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/update-units/index.ts"
+
+# Tenant Notices keeps its own copy of submitted inspections (checks the INSPECTION_BACKUP_TOKEN secret,
+# so it is called without a Supabase key)
+[functions.inspection-backup]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/inspection-backup/index.ts"
